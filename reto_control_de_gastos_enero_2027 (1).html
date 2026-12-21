@@ -1,0 +1,970 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Reto Control de Gastos · Enero 2027</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            crema: '#FDF8F3',
+            tinta: '#2F2A26',
+            suave: '#6B625A',
+            rosa: {
+              claro: '#FCE9EF',
+              pastel: '#F6CEDB',
+              fuerte: '#D97B9A',
+            },
+            amarillo: {
+              claro: '#FFF8DC',
+              pastel: '#FCECB2',
+              fuerte: '#C89B2B',
+            },
+            salvia: {
+              claro: '#E8F3E7',
+              pastel: '#CBE2C8',
+              fuerte: '#5E8E58',
+            },
+          },
+          boxShadow: {
+            soft: '0 8px 24px -8px rgba(47, 42, 38, 0.08)',
+            card: '0 4px 14px -4px rgba(47, 42, 38, 0.06)',
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    html, body {
+      background-color: #FDF8F3;
+      color: #2F2A26;
+      font-family: 'Inter', system-ui, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Animación sutil para tarjetas y checks */
+    @keyframes popIn {
+      0% { transform: scale(0.88); opacity: 0.7; }
+      60% { transform: scale(1.06); }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    .check-pop {
+      animation: popIn 0.24s ease-out;
+    }
+
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .fade-slide {
+      animation: fadeSlide 0.25s ease-out;
+    }
+
+    /* Ocultar barra de scroll en filtros horizontales */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Estilo suave para checkboxes personalizados */
+    .custom-check {
+      transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    /* Transición suave para detalles desplegables */
+    .details-panel {
+      transition: max-height 0.28s ease, opacity 0.22s ease;
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased pb-14">
+
+  <!-- Contenedor principal centrado mobile-first -->
+  <div class="max-w-2xl mx-auto px-4 pt-5 sm:pt-8 space-y-5">
+
+    <!-- 1. CABECERA Y NOMBRES EDITABLES -->
+    <header class="bg-white rounded-3xl p-5 sm:p-6 shadow-soft border border-[#F0E6DC] relative overflow-hidden">
+      <!-- Decoración pastel sutil -->
+      <div class="absolute -top-10 -right-10 w-32 h-32 rounded-full bg-rosa-claro opacity-70 pointer-events-none"></div>
+      <div class="absolute -bottom-8 -left-8 w-24 h-24 rounded-full bg-amarillo-claro opacity-80 pointer-events-none"></div>
+
+      <div class="relative z-10 space-y-4">
+        <div class="flex items-start justify-between gap-3">
+          <div>
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amarillo-claro text-amarillo-fuerte text-xs font-semibold tracking-wide mb-2">
+              ✨ 30 días en equipo
+            </span>
+            <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-tinta leading-tight">
+              Reto Control de Gastos · <span class="text-salvia-fuerte">Enero 2027</span>
+            </h1>
+            <p class="text-sm text-suave mt-1">
+              Un día a la vez, acompañadas y con disciplina financiera.
+            </p>
+          </div>
+          <!-- Botón de Recordatorio Diario -->
+          <button
+            id="openReminderBtn"
+            type="button"
+            class="shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-2xl bg-rosa-claro hover:bg-rosa-pastel text-tinta font-semibold text-xs sm:text-sm shadow-sm transition active:scale-95"
+            aria-label="Configurar recordatorio diario"
+          >
+            <svg class="w-4 h-4 text-rosa-fuerte" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
+            </svg>
+            <span class="hidden sm:inline">Recordatorio diario</span>
+            <span class="sm:hidden">Recordatorio</span>
+          </button>
+        </div>
+
+        <!-- Campos rápidos para editar nombres -->
+        <div class="grid grid-cols-2 gap-3 pt-1">
+          <label class="block bg-crema rounded-2xl px-3.5 py-2.5 border border-[#EDE2D7] focus-within:border-salvia-fuerte transition">
+            <span class="block text-[11px] font-semibold uppercase tracking-wider text-suave mb-0.5">
+              Participante 1
+            </span>
+            <input
+              id="nameP1Input"
+              type="text"
+              maxlength="20"
+              placeholder="Yo"
+              class="w-full bg-transparent text-sm sm:text-base font-bold text-tinta focus:outline-none placeholder:text-[#B3A89E]"
+            />
+          </label>
+          <label class="block bg-crema rounded-2xl px-3.5 py-2.5 border border-[#EDE2D7] focus-within:border-rosa-fuerte transition">
+            <span class="block text-[11px] font-semibold uppercase tracking-wider text-suave mb-0.5">
+              Participante 2
+            </span>
+            <input
+              id="nameP2Input"
+              type="text"
+              maxlength="20"
+              placeholder="Mi amiga"
+              class="w-full bg-transparent text-sm sm:text-base font-bold text-tinta focus:outline-none placeholder:text-[#B3A89E]"
+            />
+          </label>
+        </div>
+      </div>
+    </header>
+
+    <!-- 2. BARRAS DE PROGRESO Y RESUMEN -->
+    <section class="bg-white rounded-3xl p-5 shadow-soft border border-[#F0E6DC] space-y-4">
+      <!-- Fila superior: Equipo + Racha -->
+      <div class="flex items-center justify-between gap-3">
+        <div>
+          <h2 class="text-sm font-bold text-tinta">Progreso del equipo</h2>
+          <p id="teamProgressText" class="text-xs text-suave mt-0.5">0 de 30 días completados juntas</p>
+        </div>
+        <div class="flex items-center gap-2 bg-amarillo-claro border border-amarillo-pastel rounded-2xl px-3.5 py-2">
+          <span class="text-base leading-none">🔥</span>
+          <div class="leading-tight">
+            <p class="text-[10px] font-semibold uppercase tracking-wider text-amarillo-fuerte">Racha</p>
+            <p id="streakCount" class="text-sm font-extrabold text-tinta">0 días</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Barra de progreso conjunta -->
+      <div class="space-y-1.5">
+        <div class="flex justify-between text-xs font-semibold text-suave">
+          <span>Avance conjunto (ambas)</span>
+          <span id="teamPercentText" class="text-salvia-fuerte font-bold">0%</span>
+        </div>
+        <div class="w-full h-3.5 bg-crema rounded-full overflow-hidden border border-[#EDE2D7]">
+          <div id="teamProgressBar" class="h-full bg-salvia-fuerte rounded-full transition-all duration-500 ease-out" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <!-- Barras individuales -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 pt-1">
+        <!-- P1 -->
+        <div class="bg-crema rounded-2xl p-3.5 border border-[#EDE2D7] space-y-2">
+          <div class="flex items-center justify-between">
+            <span id="p1LabelSummary" class="text-xs font-bold text-tinta truncate">Yo</span>
+            <span id="p1CountText" class="text-xs font-semibold text-salvia-fuerte">0/30 · 0%</span>
+          </div>
+          <div class="w-full h-2.5 bg-white rounded-full overflow-hidden">
+            <div id="p1ProgressBar" class="h-full bg-salvia-pastel rounded-full transition-all duration-500 ease-out" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <!-- P2 -->
+        <div class="bg-crema rounded-2xl p-3.5 border border-[#EDE2D7] space-y-2">
+          <div class="flex items-center justify-between">
+            <span id="p2LabelSummary" class="text-xs font-bold text-tinta truncate">Mi amiga</span>
+            <span id="p2CountText" class="text-xs font-semibold text-rosa-fuerte">0/30 · 0%</span>
+          </div>
+          <div class="w-full h-2.5 bg-white rounded-full overflow-hidden">
+            <div id="p2ProgressBar" class="h-full bg-rosa-pastel rounded-full transition-all duration-500 ease-out" style="width: 0%"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. FILTROS POR FASE Y ESTADO -->
+    <nav class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1" aria-label="Filtros de días">
+      <button data-filter="all" class="filter-btn shrink-0 px-4 py-2 rounded-full text-xs font-semibold transition active:scale-95 bg-tinta text-white shadow-sm">
+        Todos (30)
+      </button>
+      <button data-filter="pending" class="filter-btn shrink-0 px-4 py-2 rounded-full text-xs font-semibold transition active:scale-95 bg-white text-suave border border-[#EDE2D7] hover:bg-rosa-claro">
+        Pendientes
+      </button>
+      <button data-filter="completed" class="filter-btn shrink-0 px-4 py-2 rounded-full text-xs font-semibold transition active:scale-95 bg-white text-suave border border-[#EDE2D7] hover:bg-salvia-claro">
+        Completados
+      </button>
+      <button data-filter="1" class="filter-btn shrink-0 px-4 py-2 rounded-full text-xs font-semibold transition active:scale-95 bg-white text-suave border border-[#EDE2D7] hover:bg-amarillo-claro">
+        Fase 1: Diagnóstico (1-7)
+      </button>
+      <button data-filter="2" class="filter-btn shrink-0 px-4 py-2 rounded-full text-xs font-semibold transition active:scale-95 bg-white text-suave border border-[#EDE2D7] hover:bg-rosa-claro">
+        Fase 2: Recorte (8-14)
+      </button>
+      <button data-filter="3" class="filter-btn shrink-0 px-4 py-2 rounded-full text-xs font-semibold transition active:scale-95 bg-white text-suave border border-[#EDE2D7] hover:bg-salvia-claro">
+        Fase 3: Control Activo (15-21)
+      </button>
+      <button data-filter="4" class="filter-btn shrink-0 px-4 py-2 rounded-full text-xs font-semibold transition active:scale-95 bg-white text-suave border border-[#EDE2D7] hover:bg-amarillo-claro">
+        Fase 4: Cierre (22-30)
+      </button>
+    </nav>
+
+    <!-- 4. LISTA DE TARJETAS DE LOS 30 DÍAS -->
+    <main id="daysList" class="space-y-3.5" aria-live="polite">
+      <!-- Renderizado dinámicamente por JavaScript -->
+    </main>
+
+    <!-- Mensaje si no hay resultados para el filtro -->
+    <div id="emptyState" class="hidden bg-white rounded-3xl p-8 text-center border border-[#F0E6DC] shadow-card">
+      <div class="text-4xl mb-2">🎉</div>
+      <h3 class="text-base font-bold text-tinta">No hay días en esta vista</h3>
+      <p class="text-sm text-suave mt-1">Cambia el filtro para ver el resto de los 30 días de enero 2027.</p>
+    </div>
+        </div>
+
+        <!-- P2 -->
+        <div class="bg-crema rounded-2xl p-3.5 border border-[#EDE2D7] space-y-2">
+          <div class="flex items-center justify-between">
+            <span id="p2LabelSummary" class="text-xs font-bold text-tinta truncate">Mi amiga</span>
+            <span id="p2CountText" class="text-xs font-semibold text-rosa-fuerte">0/30 · 0%</span>
+          </div>
+          <div class="w-full h-2.5 bg-white rounded-full overflow-hidden">
+            <div id="p2ProgressBar" class="h-full bg-rosa-pastel rounded-full transition-all duration-500 ease-out" style="width: 0%"></div>
+          </div>
+          <div class="flex items-center justify-between pt-0.5 text-[11px] text-suave">
+            <span>Gasto total registrado</span>
+            <span id="p2TotalExpense" class="font-bold text-tinta">$0.00</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. FILTROS POR FASE Y ESTADO -->
+    <nav class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1" aria-label="Filtros de días">
+      <button data-filter="all" class="filter-btn shrink-0 px-4 py-2 rounded-full text-xs font-semibold transition active:scale-95 bg-tinta text-white shadow-sm">
+        Todos (30)
+      </button>
+      <button data-filter="1" class="filter-btn shrink-0 px-4 py-2 rounded-full text-xs font-semibold transition active:scale-95 bg-white text-suave border border-[#EDE2D7] hover:bg-amarillo-claro">
+        Fase 1: Diagnóstico (1-7)
+      </button>
+      <button data-filter="2" class="filter-btn shrink-0 px-4 py-2 rounded-full text-xs font-semibold transition active:scale-95 bg-white text-suave border border-[#EDE2D7] hover:bg-rosa-claro">
+        Fase 2: Recorte (8-14)
+      </button>
+      <button data-filter="3" class="filter-btn shrink-0 px-4 py-2 rounded-full text-xs font-semibold transition active:scale-95 bg-white text-suave border border-[#EDE2D7] hover:bg-salvia-claro">
+        Fase 3: Control Activo (15-21)
+      </button>
+      <button data-filter="4" class="filter-btn shrink-0 px-4 py-2 rounded-full text-xs font-semibold transition active:scale-95 bg-white text-suave border border-[#EDE2D7] hover:bg-amarillo-claro">
+        Fase 4: Cierre (22-30)
+      </button>
+      <button data-filter="pending" class="filter-btn shrink-0 px-4 py-2 rounded-full text-xs font-semibold transition active:scale-95 bg-white text-suave border border-[#EDE2D7] hover:bg-rosa-claro">
+        Pendientes
+      </button>
+    </nav>
+
+    <!-- 4. LISTA DE TARJETAS DE LOS 30 DÍAS -->
+    <main id="daysList" class="space-y-3.5" aria-live="polite">
+      <!-- Renderizado dinámicamente por JavaScript -->
+    </main>
+
+    <!-- Mensaje si no hay pendientes -->
+    <div id="emptyState" class="hidden bg-white rounded-3xl p-8 text-center border border-[#F0E6DC] shadow-card">
+      <div class="text-4xl mb-2">🎉</div>
+      <h3 class="text-base font-bold text-tinta">¡No hay días pendientes!</h3>
+      <p class="text-sm text-suave mt-1">Completaron todas las metas de este filtro. ¡Excelente trabajo en equipo!</p>
+    </div>
+
+    <!-- 5. PIE DE PÁGINA: EXPORTAR Y REINICIAR -->
+    <footer class="pt-4 space-y-4">
+      <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3">
+        <button
+          id="exportJsonBtn"
+          type="button"
+          class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-2xl bg-white hover:bg-salvia-claro text-tinta text-xs font-semibold border border-[#EDE2D7] shadow-sm transition active:scale-95"
+        >
+          <svg class="w-4 h-4 text-salvia-fuerte" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+          </svg>
+          Exportar progreso (JSON)
+        </button>
+        <button
+          id="openResetBtn"
+          type="button"
+          class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-2xl bg-white hover:bg-rosa-claro text-rosa-fuerte text-xs font-semibold border border-[#F2D9E2] shadow-sm transition active:scale-95"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+          </svg>
+          Reiniciar reto
+        </button>
+      </div>
+      <p class="text-center text-[11px] text-suave">
+        Todos los datos se guardan automáticamente en este dispositivo.
+      </p>
+    </footer>
+  </div>
+
+  <!-- MODAL: RECORDATORIO DIARIO (.ics + WhatsApp) -->
+  <div id="reminderModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-tinta/40 backdrop-blur-xs">
+    <div class="bg-white rounded-3xl max-w-md w-full p-5 sm:p-6 shadow-xl border border-[#F0E6DC] space-y-4 fade-slide">
+      <div class="flex items-start justify-between gap-2">
+        <div>
+          <h3 class="text-lg font-extrabold text-tinta">Recordatorio diario</h3>
+          <p class="text-xs text-suave mt-0.5">Sincroniza una alarma en tu calendario para enero 2027.</p>
+        </div>
+        <button id="closeReminderBtn" type="button" class="p-1.5 rounded-xl hover:bg-crema text-suave">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Selección de hora -->
+      <div class="bg-crema rounded-2xl p-4 border border-[#EDE2D7] space-y-2">
+        <label for="reminderTime" class="block text-xs font-bold text-tinta">
+          ¿A qué hora quieren revisar sus gastos?
+        </label>
+        <input
+          id="reminderTime"
+          type="time"
+          value="20:30"
+          class="w-full rounded-xl bg-white border border-[#E6DACF] px-3.5 py-2.5 text-base font-bold text-tinta focus:outline-none focus:border-salvia-fuerte"
+        />
+        <p class="text-[11px] text-suave">
+          El archivo (.ics) es compatible con Google Calendar, Apple Calendar y Android. Repite 30 días desde el 1 de enero de 2027.
+        </p>
+      </div>
+
+      <button
+        id="downloadIcsBtn"
+        type="button"
+        class="w-full inline-flex items-center justify-center gap-2 py-3 rounded-2xl bg-salvia-fuerte hover:bg-[#527d4d] text-white font-bold text-sm shadow-sm transition active:scale-95"
+      >
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+        </svg>
+        Descargar calendario (.ics)
+      </button>
+
+      <!-- Mensaje rápido para WhatsApp -->
+      <div class="border-t border-[#F0E6DC] pt-4 space-y-2.5">
+        <p class="text-xs font-bold text-tinta">Mensaje rápido para WhatsApp</p>
+        <textarea
+          id="whatsappMsg"
+          rows="3"
+          readonly
+          class="w-full rounded-2xl bg-amarillo-claro/70 border border-amarillo-pastel p-3 text-xs text-tinta leading-relaxed focus:outline-none resize-none"
+        ></textarea>
+        <button
+          id="copyWhatsappBtn"
+          type="button"
+          class="w-full inline-flex items-center justify-center gap-2 py-2.5 rounded-2xl bg-rosa-claro hover:bg-rosa-pastel text-tinta font-bold text-xs transition active:scale-95"
+        >
+          📋 Copiar mensaje para enviar
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: CONFIRMAR REINICIO -->
+  <div id="resetModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-tinta/40 backdrop-blur-xs">
+    <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-xl border border-[#F0E6DC] space-y-4 text-center fade-slide">
+      <div class="w-12 h-12 rounded-2xl bg-rosa-claro text-rosa-fuerte flex items-center justify-center mx-auto text-2xl">
+        ⚠️
+      </div>
+      <div>
+        <h3 class="text-lg font-extrabold text-tinta">¿Reiniciar el reto?</h3>
+        <p class="text-xs text-suave mt-1.5 leading-relaxed">
+          Se desmarcarán todas las casillas de los 30 días de enero 2027. Los nombres se mantendrán.
+        </p>
+      </div>
+      <div class="grid grid-cols-2 gap-3 pt-1">
+        <button
+          id="cancelResetBtn"
+          type="button"
+          class="py-2.5 rounded-2xl bg-crema hover:bg-[#EFE5DA] text-tinta font-semibold text-sm transition"
+        >
+          Cancelar
+        </button>
+        <button
+          id="confirmResetBtn"
+          type="button"
+          class="py-2.5 rounded-2xl bg-rosa-fuerte hover:bg-[#c76988] text-white font-bold text-sm transition active:scale-95"
+        >
+          Sí, reiniciar
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST DE NOTIFICACIÓN -->
+  <div
+    id="toast"
+    class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-300 bg-tinta text-white text-xs font-semibold px-4 py-2.5 rounded-full shadow-lg"
+  >
+    Listo
+  </div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = 'reto_gastos_enero_2027_v2';
+
+      // Definición de las 4 fases con estilos pastel
+      const PHASES = {
+        1: {
+          name: 'Fase 1: Diagnóstico',
+          badgeClass: 'bg-amarillo-claro text-amarillo-fuerte border-amarillo-pastel',
+        },
+        2: {
+          name: 'Fase 2: Recorte',
+          badgeClass: 'bg-rosa-claro text-rosa-fuerte border-rosa-pastel',
+        },
+        3: {
+          name: 'Fase 3: Control Activo',
+          badgeClass: 'bg-salvia-claro text-salvia-fuerte border-salvia-pastel',
+        },
+        4: {
+          name: 'Fase 4: Cierre y Hábito',
+          badgeClass: 'bg-amarillo-claro text-tinta border-amarillo-pastel',
+        },
+      };
+
+      // Las 30 misiones concretas para Enero 2027
+      const TASKS = [
+        // Fase 1: Diagnóstico (1-7)
+        { day: 1, phase: 1, task: 'Registrar absolutamente todos los gastos de hoy sin juzgarte, hasta los más pequeños.' },
+        { day: 2, phase: 1, task: 'Clasificar cada gasto de hoy en "fijo" (necesario) o "variable" (opcional).' },
+        { day: 3, phase: 1, task: 'Revisar tus suscripciones activas (apps, streaming, gimnasio) y anotar cuáles realmente usas.' },
+        { day: 4, phase: 1, task: 'Guardar todos los recibos, facturas o capturas de pago del día en un solo lugar.' },
+        { day: 5, phase: 1, task: 'Identificar el mayor gasto que has hecho en lo que va de la semana.' },
+        { day: 6, phase: 1, task: 'Calcular tu promedio de gasto diario hasta hoy (total gastado ÷ 6).' },
+        { day: 7, phase: 1, task: 'Hacer el balance de la Semana 1 con tu amiga: compartan aprendizajes sin culpa.' },
+
+        // Fase 2: Recorte (8-14)
+        { day: 8, phase: 2, task: 'Detectar al menos un "gasto hormiga" (cafés, snacks, comisiones) y anotar cuánto suma.' },
+        { day: 9, phase: 2, task: 'Aplicar la regla de las 24 horas: espera un día antes de cualquier compra no esencial.' },
+        { day: 10, phase: 2, task: 'Planificar tus comidas de hoy y mañana usando primero lo que ya tienes en casa.' },
+        { day: 11, phase: 2, task: 'Evitar conscientemente un antojo o compra impulsiva y registrar cuánto te ahorraste.' },
+        { day: 12, phase: 2, task: 'Revisar cuánto has gastado en transporte o delivery esta semana y buscar una alternativa.' },
+        { day: 13, phase: 2, task: 'Comparar precios en al menos dos opciones antes de hacer una compra hoy.' },
+        { day: 14, phase: 2, task: 'Cerrar el balance de la Semana 2 y celebrar qué fuga de dinero lograron frenar.' },
+
+        // Fase 3: Control Activo (15-21)
+        { day: 15, phase: 3, task: 'Primer día de gasto cero: solo se permite transporte o emergencias reales.' },
+        { day: 16, phase: 3, task: 'Preparar tu merienda, café o comida en casa para evitar compras fuera.' },
+        { day: 17, phase: 3, task: 'Fijar un tope máximo de gasto para hoy y cumplirlo al pie de la letra.' },
+        { day: 18, phase: 3, task: 'Hacer una pausa de 48 horas si aparece alguna tentación de compra mayor.' },
+        { day: 19, phase: 3, task: 'Segundo día de gasto cero: aprovecha actividades gratuitas y cocina en casa.' },
+        { day: 20, phase: 3, task: 'Revisar deudas, cuotas o pagos pendientes antes de que termine el mes.' },
+        { day: 21, phase: 3, task: 'Cerrar el balance de la Semana 3 y compartir una victoria financiera con tu amiga.' },
+
+        // Fase 4: Cierre y Hábito (22-30)
+        { day: 22, phase: 4, task: 'Comparar tus gastos totales de la Semana 1 vs. Semana 3. ¡Mira tu progreso!' },
+        { day: 23, phase: 4, task: 'Separar un ahorro simbólico (aunque sea pequeño) en una cuenta o alcancía aparte.' },
+        { day: 24, phase: 4, task: 'Limpiar listas de compras pendientes y vaciar carritos virtuales en tiendas online.' },
+        { day: 25, phase: 4, task: 'Tercer día de gasto cero: demuestra el hábito que han construido este mes.' },
+        { day: 26, phase: 4, task: 'Proyectar tus gastos fijos de febrero para anticiparte con tranquilidad.' },
+        { day: 27, phase: 4, task: 'Definir una meta concreta de ahorro o control para el mes de febrero.' },
+        { day: 28, phase: 4, task: 'Celebrar sus avances con tu amiga sin gastar de más (paseo, café en casa, llamada).' },
+        { day: 29, phase: 4, task: 'Escribir 3 lecciones aprendidas sobre tus hábitos de consumo en enero.' },
+        { day: 30, phase: 4, task: 'Hacer el balance final de Enero 2027 juntas y felicitarse por los 30 días.' },
+      ];
+
+      // Fechas reales de enero 2027 (1 de enero de 2027 es Viernes)
+      // Estado por defecto (solo hábitos diarios, sin montos de dinero)
+      function createDefaultState() {
+        const days = {};
+        for (let i = 1; i <= 30; i++) {
+          days[i] = {
+            p1Done: false,
+            p2Done: false,
+          };
+        }
+        return {
+          nameP1: 'Yo',
+          nameP2: 'Mi amiga',
+          days,
+        };
+      }
+
+      let state = loadState();
+      let currentFilter = 'all';
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return createDefaultState();
+          const parsed = JSON.parse(raw);
+          const fallback = createDefaultState();
+          const mergedDays = { ...fallback.days };
+          if (parsed.days) {
+            for (let i = 1; i <= 30; i++) {
+              if (parsed.days[i]) {
+                mergedDays[i] = {
+                  p1Done: Boolean(parsed.days[i].p1Done),
+                  p2Done: Boolean(parsed.days[i].p2Done),
+                };
+              }
+            }
+          }
+          return {
+            nameP1: typeof parsed.nameP1 === 'string' && parsed.nameP1.trim() ? parsed.nameP1 : 'Yo',
+            nameP2: typeof parsed.nameP2 === 'string' && parsed.nameP2.trim() ? parsed.nameP2 : 'Mi amiga',
+            days: mergedDays,
+          };
+        } catch (e) {
+          return createDefaultState();
+        }
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {
+          // Ignorar errores de cuota de almacenamiento
+        }
+      }
+
+      // Referencias DOM
+      const nameP1Input = document.getElementById('nameP1Input');
+      const nameP2Input = document.getElementById('nameP2Input');
+      const teamProgressText = document.getElementById('teamProgressText');
+      const teamPercentText = document.getElementById('teamPercentText');
+      const teamProgressBar = document.getElementById('teamProgressBar');
+      const streakCount = document.getElementById('streakCount');
+
+      const p1LabelSummary = document.getElementById('p1LabelSummary');
+      const p1CountText = document.getElementById('p1CountText');
+      const p1ProgressBar = document.getElementById('p1ProgressBar');
+
+      const p2LabelSummary = document.getElementById('p2LabelSummary');
+      const p2CountText = document.getElementById('p2CountText');
+      const p2ProgressBar = document.getElementById('p2ProgressBar');
+
+      const daysList = document.getElementById('daysList');
+      const emptyState = document.getElementById('emptyState');
+      const filterBtns = document.querySelectorAll('.filter-btn');
+
+      // Modales
+      const reminderModal = document.getElementById('reminderModal');
+      const openReminderBtn = document.getElementById('openReminderBtn');
+      const closeReminderBtn = document.getElementById('closeReminderBtn');
+      const reminderTime = document.getElementById('reminderTime');
+      const downloadIcsBtn = document.getElementById('downloadIcsBtn');
+      const whatsappMsg = document.getElementById('whatsappMsg');
+      const copyWhatsappBtn = document.getElementById('copyWhatsappBtn');
+
+      const resetModal = document.getElementById('resetModal');
+      const openResetBtn = document.getElementById('openResetBtn');
+      const cancelResetBtn = document.getElementById('cancelResetBtn');
+      const confirmResetBtn = document.getElementById('confirmResetBtn');
+      const exportJsonBtn = document.getElementById('exportJsonBtn');
+      const toastEl = document.getElementById('toast');
+
+      let toastTimer = null;
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.remove('opacity-0', 'translate-y-2');
+        toastEl.classList.add('opacity-100', 'translate-y-0');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toastEl.classList.remove('opacity-100', 'translate-y-0');
+          toastEl.classList.add('opacity-0', 'translate-y-2');
+        }, 2400);
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function getP1Name() {
+        return (state.nameP1 || '').trim() || 'Yo';
+      }
+      function getP2Name() {
+        return (state.nameP2 || '').trim() || 'Mi amiga';
+      }
+
+      function updateSummary() {
+        let p1DoneCount = 0;
+        let p2DoneCount = 0;
+        let teamDoneCount = 0;
+
+        for (let i = 1; i <= 30; i++) {
+          const d = state.days[i];
+          if (d.p1Done) p1DoneCount++;
+          if (d.p2Done) p2DoneCount++;
+          if (d.p1Done && d.p2Done) teamDoneCount++;
+        }
+
+        // Calcular racha actual (días consecutivos completados por ambas desde el último completado)
+        let currentStreak = 0;
+        let lastCompletedDay = 0;
+        for (let i = 1; i <= 30; i++) {
+          if (state.days[i].p1Done && state.days[i].p2Done) {
+            lastCompletedDay = i;
+          }
+        }
+        if (lastCompletedDay > 0) {
+          for (let i = lastCompletedDay; i >= 1; i--) {
+            if (state.days[i].p1Done && state.days[i].p2Done) {
+              currentStreak++;
+            } else {
+              break;
+            }
+          }
+        }
+
+        const p1Pct = Math.round((p1DoneCount / 30) * 100);
+        const p2Pct = Math.round((p2DoneCount / 30) * 100);
+        const teamPct = Math.round((teamDoneCount / 30) * 100);
+
+        p1LabelSummary.textContent = getP1Name();
+        p2LabelSummary.textContent = getP2Name();
+
+        p1CountText.textContent = `${p1DoneCount}/30 · ${p1Pct}%`;
+        p2CountText.textContent = `${p2DoneCount}/30 · ${p2Pct}%`;
+        p1ProgressBar.style.width = `${p1Pct}%`;
+        p2ProgressBar.style.width = `${p2Pct}%`;
+
+        teamProgressText.textContent = `${teamDoneCount} de 30 días completados juntas`;
+        teamPercentText.textContent = `${teamPct}%`;
+        teamProgressBar.style.width = `${teamPct}%`;
+
+        streakCount.textContent = `${currentStreak} ${currentStreak === 1 ? 'día' : 'días'}`;
+
+        updateWhatsappMessage(teamDoneCount);
+      }
+
+      function updateWhatsappMessage(teamDoneCount) {
+        const p2 = getP2Name();
+        const timeStr = reminderTime.value || '20:30';
+        whatsappMsg.value = `¡Hola ${p2}! 🌸 Recordatorio de nuestro Reto de Control de Gastos (Enero 2027) a las ${timeStr}. Ya llevamos ${teamDoneCount}/30 días juntas. ¿Ya marcaste tu día de hoy? 💪✨`;
+      }
+
+      function renderDays() {
+        const filtered = TASKS.filter((item) => {
+          const d = state.days[item.day];
+          if (currentFilter === 'all') return true;
+          if (currentFilter === 'pending') return !(d.p1Done && d.p2Done);
+          if (currentFilter === 'completed') return d.p1Done && d.p2Done;
+          return String(item.phase) === currentFilter;
+        });
+
+        if (filtered.length === 0) {
+          daysList.innerHTML = '';
+          emptyState.classList.remove('hidden');
+          return;
+        }
+        emptyState.classList.add('hidden');
+
+        const p1Name = escapeHtml(getP1Name());
+        const p2Name = escapeHtml(getP2Name());
+
+        daysList.innerHTML = filtered.map((item) => {
+          const d = state.days[item.day];
+          const phase = PHASES[item.phase];
+          const bothDone = d.p1Done && d.p2Done;
+          const dateLabel = getJanuary2027Label(item.day);
+
+          return `
+            <article
+              data-day="${item.day}"
+              class="bg-white rounded-3xl p-4 sm:p-5 border transition-all duration-200 shadow-card ${
+                bothDone ? 'border-salvia-pastel bg-gradient-to-br from-white to-salvia-claro/40' : 'border-[#F0E6DC]'
+              }"
+            >
+              <!-- Fila superior: Día + Fecha + Fase -->
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+                <div class="flex items-center gap-2.5">
+                  <span class="inline-flex items-center justify-center w-9 h-9 rounded-2xl text-sm font-extrabold ${
+                    bothDone ? 'bg-salvia-fuerte text-white' : 'bg-crema text-tinta border border-[#EDE2D7]'
+                  }">
+                    ${item.day}
+                  </span>
+                  <div>
+                    <p class="text-xs font-bold text-tinta leading-tight">Día ${item.day} · ${dateLabel}</p>
+                    <span class="inline-block mt-0.5 px-2.5 py-0.5 rounded-full text-[10px] font-semibold border ${phase.badgeClass}">
+                      ${phase.name}
+                    </span>
+                  </div>
+                </div>
+                ${
+                  bothDone
+                    ? `<span class="check-pop inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-salvia-claro text-salvia-fuerte text-[11px] font-bold border border-salvia-pastel">
+                        ✨ ¡Día completado en equipo!
+                      </span>`
+                    : ''
+                }
+              </div>
+
+              <!-- Tarea / recordatorio específico del día -->
+              <p class="text-sm text-tinta leading-relaxed mb-4">
+                ${escapeHtml(item.task)}
+              </p>
+
+              <!-- Checklist independiente y grande para móvil -->
+              <div class="grid grid-cols-2 gap-3">
+                <button
+                  type="button"
+                  data-action="toggle-p1"
+                  data-day="${item.day}"
+                  class="custom-check flex items-center gap-3 p-3.5 rounded-2xl border text-left active:scale-95 ${
+                    d.p1Done
+                      ? 'bg-salvia-claro border-salvia-pastel text-tinta'
+                      : 'bg-crema/70 border-[#EDE2D7] text-suave hover:bg-crema'
+                  }"
+                >
+                  <span class="shrink-0 w-7 h-7 rounded-xl flex items-center justify-center border-2 transition ${
+                    d.p1Done ? 'bg-salvia-fuerte border-salvia-fuerte text-white check-pop' : 'bg-white border-[#D6C9BC]'
+                  }">
+                    ${d.p1Done ? '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>' : ''}
+                  </span>
+                  <span class="text-sm font-bold truncate">${p1Name}</span>
+                </button>
+
+                <button
+                  type="button"
+                  data-action="toggle-p2"
+                  data-day="${item.day}"
+                  class="custom-check flex items-center gap-3 p-3.5 rounded-2xl border text-left active:scale-95 ${
+                    d.p2Done
+                      ? 'bg-salvia-claro border-salvia-pastel text-tinta'
+                      : 'bg-crema/70 border-[#EDE2D7] text-suave hover:bg-crema'
+                  }"
+                >
+                  <span class="shrink-0 w-7 h-7 rounded-xl flex items-center justify-center border-2 transition ${
+                    d.p2Done ? 'bg-salvia-fuerte border-salvia-fuerte text-white check-pop' : 'bg-white border-[#D6C9BC]'
+                  }">
+                    ${d.p2Done ? '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>' : ''}
+                  </span>
+                  <span class="text-sm font-bold truncate">${p2Name}</span>
+                </button>
+              </div>
+            </article>
+          `;
+        }).join('');
+      }
+
+      // Inicializar inputs de nombres
+      nameP1Input.value = state.nameP1;
+      nameP2Input.value = state.nameP2;
+
+      nameP1Input.addEventListener('input', (e) => {
+        state.nameP1 = e.target.value;
+        saveState();
+        updateSummary();
+        renderDays();
+      });
+
+      nameP2Input.addEventListener('input', (e) => {
+        state.nameP2 = e.target.value;
+        saveState();
+        updateSummary();
+        renderDays();
+      });
+
+      // Delegación de eventos en la lista de días
+      daysList.addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-action]');
+        if (!btn) return;
+        const day = Number(btn.dataset.day);
+        const action = btn.dataset.action;
+        if (!state.days[day]) return;
+
+        if (action === 'toggle-p1') {
+          state.days[day].p1Done = !state.days[day].p1Done;
+          saveState();
+          updateSummary();
+          renderDays();
+        } else if (action === 'toggle-p2') {
+          state.days[day].p2Done = !state.days[day].p2Done;
+          saveState();
+          updateSummary();
+          renderDays();
+        }
+      });
+
+      // Filtros
+      filterBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          currentFilter = btn.dataset.filter;
+          filterBtns.forEach((b) => {
+            b.className = 'filter-btn shrink-0 px-4 py-2 rounded-full text-xs font-semibold transition active:scale-95 bg-white text-suave border border-[#EDE2D7] hover:bg-crema';
+          });
+          btn.className = 'filter-btn shrink-0 px-4 py-2 rounded-full text-xs font-semibold transition active:scale-95 bg-tinta text-white shadow-sm';
+          renderDays();
+        });
+      });
+
+      // Modal Recordatorio
+      function openModal(el) {
+        el.classList.remove('hidden');
+        el.classList.add('flex');
+      }
+      function closeModal(el) {
+        el.classList.add('hidden');
+        el.classList.remove('flex');
+      }
+
+      openReminderBtn.addEventListener('click', () => {
+        updateSummary();
+        openModal(reminderModal);
+      });
+      closeReminderBtn.addEventListener('click', () => closeModal(reminderModal));
+      reminderModal.addEventListener('click', (e) => {
+        if (e.target === reminderModal) closeModal(reminderModal);
+      });
+
+      reminderTime.addEventListener('input', () => {
+        updateSummary();
+      });
+
+      // Generar archivo .ics recurrente por 30 días en enero 2027
+      downloadIcsBtn.addEventListener('click', () => {
+        const timeVal = reminderTime.value || '20:30';
+        const [hh, mm] = timeVal.split(':');
+        const hour = hh.padStart(2, '0');
+        const min = mm.padStart(2, '0');
+
+        const startDate = `20270101T${hour}${min}00`;
+        let endHour = parseInt(hour, 10);
+        let endMin = parseInt(min, 10) + 15;
+        if (endMin >= 60) {
+          endMin -= 60;
+          endHour = (endHour + 1) % 24;
+        }
+        const endDate = `20270101T${String(endHour).padStart(2, '0')}${String(endMin).padStart(2, '0')}00`;
+
+        const p1 = getP1Name();
+        const p2 = getP2Name();
+
+        const icsContent = [
+          'BEGIN:VCALENDAR',
+          'VERSION:2.0',
+          'PRODID:-//Reto Control de Gastos//Enero 2027//ES',
+          'CALSCALE:GREGORIAN',
+          'BEGIN:VEVENT',
+          `UID:reto-gastos-enero-2027-${Date.now()}@local`,
+          `DTSTAMP:20261221T000000Z`,
+          `DTSTART:${startDate}`,
+          `DTEND:${endDate}`,
+          'RRULE:FREQ=DAILY;COUNT=30',
+          `SUMMARY:Reto Control de Gastos · ${p1} y ${p2}`,
+          'DESCRIPTION:Hora de registrar los gastos del día, marcar la casilla del reto y enviarse un mensaje de ánimo.',
+          'BEGIN:VALARM',
+          'TRIGGER:-PT0M',
+          'ACTION:DISPLAY',
+          'DESCRIPTION:Reto Control de Gastos · ¡Hora de marcar el día!',
+          'END:VALARM',
+          'END:VEVENT',
+          'END:VCALENDAR',
+        ].join('\r\n');
+
+        const blob = new Blob([icsContent], { type: 'text/calendar;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'recordatorio-reto-gastos-enero-2027.ics';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast('Calendario (.ics) descargado 📅');
+      });
+
+      // Copiar mensaje para WhatsApp usando document.execCommand('copy')
+      copyWhatsappBtn.addEventListener('click', () => {
+        try {
+          whatsappMsg.select();
+          whatsappMsg.setSelectionRange(0, 99999);
+          document.execCommand('copy');
+          showToast('Mensaje copiado para WhatsApp ✅');
+        } catch (err) {
+          showToast('Selecciona el texto y cópialo manualmente');
+        }
+      });
+
+      // Exportar JSON
+      exportJsonBtn.addEventListener('click', () => {
+        const dataStr = JSON.stringify(
+          {
+            exportedAt: new Date().toISOString(),
+            reto: 'Reto Control de Gastos · Enero 2027',
+            ...state,
+          },
+          null,
+          2
+        );
+        const blob = new Blob([dataStr], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'progreso-reto-gastos-enero-2027.json';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast('Progreso exportado en JSON 💾');
+      });
+
+      // Modal Reiniciar
+      openResetBtn.addEventListener('click', () => openModal(resetModal));
+      cancelResetBtn.addEventListener('click', () => closeModal(resetModal));
+      resetModal.addEventListener('click', (e) => {
+        if (e.target === resetModal) closeModal(resetModal);
+      });
+      confirmResetBtn.addEventListener('click', () => {
+        const savedP1 = state.nameP1;
+        const savedP2 = state.nameP2;
+        state = createDefaultState();
+        state.nameP1 = savedP1;
+        state.nameP2 = savedP2;
+        saveState();
+        updateSummary();
+        renderDays();
+        closeModal(resetModal);
+        showToast('Reto reiniciado correctamente');
+      });
+
+      // Render inicial
+      updateSummary();
+      renderDays();
+    })();
+  </script>
+</body>
+</html>
